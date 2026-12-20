@@ -262,6 +262,8 @@ impl Game<'_> {
         if !matches!(phase, ServerTickPhase::ServerTickEnd { world_running: true }) {
             return;
         }
+        // Estocada continua da Faca de Combate (0.3s = 6 ticks) enquanto segura atacar.
+        self.better_combat_on_tick();
         let mut do_greet = None;
         let mut woke_paralysis = false;
         let mut whisper: Option<String> = None;
@@ -492,9 +494,20 @@ impl Game<'_> {
             return;
         }
 
+        if root == "faca" || root == "knife" {
+            *ran = true;
+            self.better_combat_give_knife();
+            return;
+        }
+
         if root == "combat" || root == "bc" || root == "bettercombat" {
             *ran = true;
-            self.better_combat_status_command();
+            let sub = parts.next().unwrap_or("status").to_ascii_lowercase();
+            if sub == "faca" || sub == "knife" {
+                self.better_combat_give_knife();
+            } else {
+                self.better_combat_status_command();
+            }
             return;
         }
 

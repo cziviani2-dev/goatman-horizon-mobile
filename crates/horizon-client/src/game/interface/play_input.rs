@@ -631,7 +631,7 @@ impl Game<'_> {
     }
 
     /// Whether a device holds the key mapping named `mapping` (`key.use`).
-    pub(super) fn input_holds(&self, mapping: &str) -> bool {
+    pub(in crate::game) fn input_holds(&self, mapping: &str) -> bool {
         match &self.input_source {
             // A scripted run holds only what its script does.
             Some(_) if self.input_source_muted() => false,

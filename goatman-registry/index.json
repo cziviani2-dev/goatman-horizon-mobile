@@ -100,29 +100,29 @@
       "id": "better_combat",
       "kind": "native-mod",
       "name": "Better Combat (Horizon)",
-      "summary": "Combos 1/2/3 por arma, golpes amplos (sweep) em espadas, machados, foices e macas, finalizador em area e feedback na barra de acao!",
-      "description": "Sistema de combate inspirado no **Better Combat** para **Goatman Horizon Mobile**.\n\n- **Combos por classe de arma:** Espada (3 hits), Machado (2 hits), Foice (3 hits), Picareta (2), Pa (2), Tridente (2), Maca (2) e Punho (3).\n- **Sweep amplo real:** ativa varredura em area nos ataques de espadas, machados, foices e macas.\n- **Finalizador:** dano extra em area (ate 4 alvos), particulas `sweep_attack`, som critico e eco sonoro que pode alertar o Goatman!\n- **Comando:** `/combat` (ou `/bc`) para ver arma, golpes e total de finalizadores.",
+      "summary": "Combos 1/2/3 por arma, sweep amplo e nova Faca de Combate (1 stick + 1 ferro + 1 pepita | 4 dano | -75% knockback | estocada 0.3s)!",
+      "description": "Sistema de combate inspirado no **Better Combat** para **Goatman Horizon Mobile**.\n\n- **NOVO — Faca de Combate:** craftada com **1 graveto + 1 barra de ferro + 1 pepita de ferro** (grade 2x2 ou bancada 3x3). Causa **4 de dano**, **75% menos knockback** que espadas, e **segurar atacar** dispara estocadas continuas a cada **0.3s**!\n- **Combos por classe de arma:** Espada (3 hits), Machado (2 hits), Foice (3 hits), Picareta (2), Pa (2), Tridente (2), Maca (2) e Punho (3).\n- **Sweep amplo real + Finalizador em area** com particulas e som critico.\n- **Comandos:** `/faca` (receber Faca de Combate) e `/combat`.",
       "authors": ["cziviani2-dev"],
       "owners": ["cziviani2-dev"],
       "license": "MIT",
       "source": "https://github.com/cziviani2-dev/goatman-horizon-mods",
       "icon": "https://github.com/cziviani2-dev/goatman-horizon-mods/raw/main/icons/better_combat.png",
       "categories": ["combat"],
-      "tags": ["combat", "combo", "sweep", "weapons", "better-combat"],
+      "tags": ["combat", "combo", "knife", "sweep", "better-combat"],
       "versions": [
         {
-          "version": "0.1.0",
+          "version": "0.2.0",
           "published": "2026-12-20",
-          "changelog": "Lancamento inicial: 8 perfis de arma, combos 1/2/3, sweep forcado, finalizador AoE e comando /combat.",
+          "changelog": "Nova Faca de Combate: craft (1 stick + 1 ferro + 1 pepita), 4 de dano, -75% knockback e estocadas continuas de 0.3s ao segurar atacar (/faca).",
           "api": "native-1/c666da0ce8ba97d5542e9d321d40f9df10455e29/4b21053b491513f3991272cca1898e39889de06c",
           "side": "both",
           "capabilities": ["registries"],
           "game": "26.4.1",
           "file": {
-            "name": "better_combat-0.1.0.hmod",
-            "url": "https://github.com/cziviani2-dev/goatman-horizon-mods/releases/download/better_combat-0.1.0/better_combat-0.1.0.hmod",
-            "size": 2368,
-            "sha256": "842cf8bec6d122e160622e1f48308151c80cab101158c6dd71b52353e7c8fb03"
+            "name": "better_combat-0.2.0.hmod",
+            "url": "https://github.com/cziviani2-dev/goatman-horizon-mods/releases/download/better_combat-0.2.0/better_combat-0.2.0.hmod",
+            "size": 2907,
+            "sha256": "5a34847c147a10c290fb6fb04bfaa42a5024f8f63e834d810d719234a3a5b0aa"
           }
         }
       ]

@@ -27,6 +27,9 @@ impl Game<'_> {
         if self.legacy_rules() {
             return Some(1.0);
         }
+        if self.is_holding_combat_knife() {
+            return Some(((self.attack_ticks as f32 + partial) / 6.0).clamp(0.0, 1.0));
+        }
         let delay = horizon_client::attack_strength::delay(self.main_hand_attack_speed());
         Some(((self.attack_ticks as f32 + partial) / delay).clamp(0.0, 1.0))
     }
@@ -176,7 +179,7 @@ impl Game<'_> {
     }
 
     /// Player.attack with the attack-strength charge, crits and knockback.
-    pub(super) fn attack(&mut self) -> bool {
+    pub(in crate::game) fn attack(&mut self) -> bool {
         if self.spectator() {
             return false;
         }
@@ -264,6 +267,8 @@ impl Game<'_> {
             self.audio
                 .play("minecraft:entity.player.attack.knockback", from, 1.0, 1.0);
         }
+        let knife_hit = self.is_holding_combat_knife();
+        let pre_vel = self.mobs[index].velocity;
         let old_health = self.mobs[index].health;
         let source = match from {
             Some(f) => self.attack_source(f),
@@ -327,6 +332,18 @@ impl Game<'_> {
                     );
                 }
                 self.stop_sprint_after_extra_knockback();
+            }
+            if knife_hit {
+                // Faca de Combate: 75% menos knockback que espadas (0.25x) e i-frames curtos para estocadas de 0.3s.
+                let post_vel = self.mobs[index].velocity;
+                self.mobs[index].velocity = Vec3::new(
+                    pre_vel.x + (post_vel.x - pre_vel.x) * 0.25,
+                    pre_vel.y + (post_vel.y - pre_vel.y) * 0.25,
+                    pre_vel.z + (post_vel.z - pre_vel.z) * 0.25,
+                );
+                self.mobs[index].invulnerable_time = self.mobs[index].invulnerable_time.min(15);
+                self.mobs[index].hurt_time = self.mobs[index].hurt_time.min(5);
+                self.mobs[index].needs_sync = true;
             }
             let mob = &self.mobs[index];
             let actual = old_health - mob.health; // Player.damageStatsAndHearts
@@ -461,7 +478,11 @@ impl Game<'_> {
             let hit = self.legacy_melee_damage(target_kind, living);
             return (hit, hit.0 > 0.0);
         }
-        let hand_damage = self.attack_damage();
+        let hand_damage = if self.is_holding_combat_knife() {
+            4.0
+        } else {
+            self.attack_damage()
+        };
         // Riptide's spin replaces the attack damage attribute.
         let spin = self.player.as_ref().map_or(0.0, |p| p.auto_spin_attack_dmg);
         let damage = if spin > 0.0 { spin } else { hand_damage };

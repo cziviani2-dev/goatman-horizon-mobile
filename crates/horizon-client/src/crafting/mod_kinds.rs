@@ -262,6 +262,13 @@ impl Recipes {
                 _ => {}
             }
         }
+        if matches.is_empty() {
+            if let Some(knife) = better_combat_knife_craft(
+                vanilla_stacks.as_ref().map(|s| s.as_slice()),
+            ) {
+                return Some(("better_combat_knife", knife));
+            }
+        }
         if matches.len() < 2 {
             return matches.pop();
         }
@@ -286,6 +293,60 @@ impl Recipes {
             .filter(|&i| i < matches.len())
             .unwrap_or(0);
         Some(matches.swap_remove(chosen))
+    }
+}
+
+fn is_better_combat_mod_enabled() -> bool {
+    let home = std::env::var_os("HORIZON_HOME")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::path::PathBuf::from("."));
+    let file = home.join("horizon-mods.txt");
+    let text = match std::fs::read_to_string(&file) {
+        Ok(t) => t,
+        Err(_) => return home.join("horizon-mods").join("better_combat.hmod").exists(),
+    };
+    let mut enabled = false;
+    let mut explicit_false = false;
+    for raw in text.lines() {
+        let line = raw.trim();
+        if let Some(val) = line.strip_prefix("mod.better_combat:") {
+            if val.trim().eq_ignore_ascii_case("true") {
+                enabled = true;
+            } else if val.trim().eq_ignore_ascii_case("false") {
+                explicit_false = true;
+            }
+        }
+    }
+    if !enabled && !explicit_false && home.join("horizon-mods").join("better_combat.hmod").exists() {
+        enabled = true;
+    }
+    enabled
+}
+
+/// Craft da Faca de Combate (Better Combat): 1 stick + 1 iron_ingot + 1 iron_nugget.
+fn better_combat_knife_craft(stacks: Option<&[&ItemStack]>) -> Option<ItemStack> {
+    let stacks = stacks?;
+    if stacks.len() != 3 || !is_better_combat_mod_enabled() {
+        return None;
+    }
+    let mut sticks = 0usize;
+    let mut ingots = 0usize;
+    let mut nuggets = 0usize;
+    for s in stacks {
+        match s.item.as_ref() {
+            "minecraft:stick" => sticks += 1,
+            "minecraft:iron_ingot" => ingots += 1,
+            "minecraft:iron_nugget" => nuggets += 1,
+            _ => return None,
+        }
+    }
+    if sticks == 1 && ingots == 1 && nuggets == 1 {
+        let mut knife = ItemStack::new("minecraft:iron_sword", 1);
+        knife.data_mut().custom_name =
+            Some(horizon_core::nbt::Tag::String("Faca de Combate".into()));
+        Some(knife)
+    } else {
+        None
     }
 }
 
