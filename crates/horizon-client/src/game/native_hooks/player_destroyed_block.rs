@@ -13,6 +13,8 @@ impl Game<'_> {
         state: BlockStateId,
         block_entity: Option<Compound>,
     ) {
+        self.goatman_on_break_block(pos);
+        self.vein_miner_on_destroy(pos, state);
         self.fire_player_destroyed_block(pos, state, block_entity);
     }
 }

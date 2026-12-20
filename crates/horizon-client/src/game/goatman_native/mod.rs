@@ -19,6 +19,7 @@ pub mod paralysis;
 pub mod pit_escape;
 pub mod sabotage;
 pub mod traps;
+pub mod vein_miner;
 pub mod weapons;
 
 use std::fs;
@@ -486,6 +487,27 @@ impl Game<'_> {
                         "red",
                     );
                 }
+            }
+            return;
+        }
+
+        if root == "veinminer" || root == "vm" {
+            *ran = true;
+            let on = vein_miner::is_vein_miner_enabled();
+            if on {
+                self.goatman_tell(
+                    &format!(
+                        "[Vein Miner] Ativo! Quebra ate {} minerios ou {} troncos conectados de uma vez.",
+                        vein_miner::MAX_ORE_BLOCKS,
+                        vein_miner::MAX_LOG_BLOCKS
+                    ),
+                    "green",
+                );
+            } else {
+                self.goatman_tell(
+                    "[Vein Miner] Desativado! Abra o botao MODS e baixe Vein Miner & Tree Capitator.",
+                    "yellow",
+                );
             }
             return;
         }
