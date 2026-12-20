@@ -10,6 +10,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -25,6 +26,8 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.util.Locale;
 
@@ -95,8 +98,11 @@ final class GoatmanModsUI {
         subtitle.setText("Baixe os mods direto da nuvem (precisa de internet).");
         subtitle.setTextColor(Color.parseColor("#AAAAAA"));
         subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        subtitle.setPadding(0, dp(activity, 2), 0, dp(activity, 10));
+        subtitle.setPadding(0, dp(activity, 2), 0, dp(activity, 8));
         root.addView(subtitle);
+
+        // Offline account (nick) section backed by Horizon's horizon-player.txt
+        root.addView(buildOfflineAccountCard(activity));
 
         ScrollView scroll = new ScrollView(activity);
         LinearLayout list = new LinearLayout(activity);
@@ -129,6 +135,149 @@ final class GoatmanModsUI {
         });
 
         dialog.show();
+    }
+
+    private static View buildOfflineAccountCard(Activity activity) {
+        LinearLayout card = new LinearLayout(activity);
+        card.setOrientation(LinearLayout.VERTICAL);
+        int p = dp(activity, 10);
+        card.setPadding(p, p, p, p);
+
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(Color.parseColor("#1A1A22"));
+        cardBg.setCornerRadius(dp(activity, 10));
+        cardBg.setStroke(dp(activity, 1), Color.parseColor("#353542"));
+        card.setBackground(cardBg);
+
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        cardLp.setMargins(0, 0, 0, dp(activity, 10));
+        card.setLayoutParams(cardLp);
+
+        TextView label = new TextView(activity);
+        label.setText("Conta Offline (Singleplayer / LAN)");
+        label.setTextColor(Color.WHITE);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        card.addView(label);
+
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(activity, 6), 0, 0);
+
+        EditText input = new EditText(activity);
+        input.setSingleLine(true);
+        input.setHint("Seu nick (3-16 letras/numeros)");
+        input.setHintTextColor(Color.parseColor("#777788"));
+        input.setTextColor(Color.WHITE);
+        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+        String current = readOfflineName(activity);
+        if (!current.isEmpty()) {
+            input.setText(current);
+        }
+        GradientDrawable inBg = new GradientDrawable();
+        inBg.setColor(Color.parseColor("#101016"));
+        inBg.setCornerRadius(dp(activity, 6));
+        inBg.setStroke(dp(activity, 1), Color.parseColor("#444455"));
+        input.setBackground(inBg);
+        input.setPadding(dp(activity, 10), dp(activity, 6), dp(activity, 10), dp(activity, 6));
+
+        LinearLayout.LayoutParams inLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
+        );
+        inLp.setMargins(0, 0, dp(activity, 8), 0);
+        row.addView(input, inLp);
+
+        Button saveBtn = new Button(activity);
+        saveBtn.setAllCaps(false);
+        saveBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        saveBtn.setText("Salvar");
+        styleButton(activity, saveBtn, "#2E7D32");
+        saveBtn.setOnClickListener(v -> {
+            String nick = input.getText().toString().trim();
+            if (!isValidOfflineName(nick)) {
+                Toast.makeText(activity,
+                        "Nick invalido (use 1-16 letras, numeros ou _).",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (writeOfflineName(activity, nick)) {
+                Toast.makeText(activity,
+                        "Nick offline salvo: " + nick + ". Reinicie o app para aplicar.",
+                        Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(activity, "Erro ao salvar nick offline.", Toast.LENGTH_SHORT).show();
+            }
+        });
+        row.addView(saveBtn);
+        card.addView(row);
+
+        TextView hint = new TextView(activity);
+        hint.setText("Usado sem login Microsoft em mundos locais, LAN e servidores offline-mode.");
+        hint.setTextColor(Color.parseColor("#888899"));
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+        hint.setPadding(0, dp(activity, 4), 0, 0);
+        card.addView(hint);
+
+        return card;
+    }
+
+    private static boolean isValidOfflineName(String name) {
+        if (name == null || name.isEmpty() || name.length() > 16) return false;
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            boolean ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+                    || (c >= '0' && c <= '9') || c == '_';
+            if (!ok) return false;
+        }
+        return true;
+    }
+
+    private static String readOfflineName(Activity activity) {
+        File[] candidates = new File[] {
+                new File(activity.getFilesDir(), "horizon-player.txt"),
+                activity.getExternalFilesDir(null) != null
+                        ? new File(activity.getExternalFilesDir(null), "horizon-player.txt") : null
+        };
+        for (File f : candidates) {
+            if (f == null || !f.exists()) continue;
+            try {
+                String text = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+                for (String line : text.split("\n")) {
+                    String trimmed = line.replace("\r", "");
+                    if (trimmed.startsWith("name:")) {
+                        String val = trimmed.substring(5).trim();
+                        if (isValidOfflineName(val)) return val;
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        return "";
+    }
+
+    private static boolean writeOfflineName(Activity activity, String name) {
+        boolean anyOk = false;
+        byte[] content = ("name:" + name + "\n").getBytes(StandardCharsets.UTF_8);
+        File[] targets = new File[] {
+                new File(activity.getFilesDir(), "horizon-player.txt"),
+                activity.getExternalFilesDir(null) != null
+                        ? new File(activity.getExternalFilesDir(null), "horizon-player.txt") : null
+        };
+        for (File f : targets) {
+            if (f == null) continue;
+            try {
+                File parent = f.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+                try (FileOutputStream fos = new FileOutputStream(f)) {
+                    fos.write(content);
+                }
+                anyOk = true;
+            } catch (Exception ignored) {}
+        }
+        return anyOk;
     }
 
     private static void loadCatalog(Activity activity, LinearLayout list) {
