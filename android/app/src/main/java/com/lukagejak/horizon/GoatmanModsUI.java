@@ -13,6 +13,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -39,12 +40,38 @@ final class GoatmanModsUI {
     private static final String MOD_INDEX_URL =
             "https://cziviani2-dev.github.io/goatman-horizon-mods/index.json";
 
+    private static PopupWindow overlayWindow;
+
     private GoatmanModsUI() {}
 
     static void attach(Activity activity) {
-        int padH = dp(activity, 14);
-        int padV = dp(activity, 7);
-        int margin = dp(activity, 12);
+        final View decor = activity.getWindow().getDecorView();
+        decor.post(() -> showOverlay(activity, decor));
+    }
+
+    static void ensureVisible(Activity activity) {
+        final View decor = activity.getWindow().getDecorView();
+        decor.post(() -> showOverlay(activity, decor));
+    }
+
+    static void detach() {
+        if (overlayWindow != null) {
+            try {
+                if (overlayWindow.isShowing()) {
+                    overlayWindow.dismiss();
+                }
+            } catch (Exception ignored) {}
+            overlayWindow = null;
+        }
+    }
+
+    private static void showOverlay(Activity activity, View decor) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        if (decor.getWindowToken() == null) return;
+        if (overlayWindow != null && overlayWindow.isShowing()) return;
+
+        int padH = dp(activity, 16);
+        int padV = dp(activity, 8);
 
         TextView modsBtn = new TextView(activity);
         modsBtn.setText("MODS");
@@ -54,20 +81,37 @@ final class GoatmanModsUI {
         modsBtn.setPadding(padH, padV, padH, padV);
 
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.argb(200, 22, 22, 28));
+        bg.setColor(Color.argb(235, 198, 40, 40));
         bg.setCornerRadius(dp(activity, 18));
-        bg.setStroke(dp(activity, 1), Color.argb(220, 210, 50, 50));
+        bg.setStroke(dp(activity, 2), Color.WHITE);
         modsBtn.setBackground(bg);
-        modsBtn.setElevation(dp(activity, 6));
+        modsBtn.setElevation(dp(activity, 10));
         modsBtn.setOnClickListener(v -> showModsDialog(activity));
 
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+        PopupWindow pw = new PopupWindow(
+                modsBtn,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.END
+                false
         );
-        lp.setMargins(margin, margin, margin, margin);
-        activity.addContentView(modsBtn, lp);
+        pw.setBackgroundDrawable(null);
+        pw.setOutsideTouchable(false);
+        pw.setClippingEnabled(false);
+
+        int topMargin = dp(activity, 12);
+        int rightMargin = dp(activity, 16);
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            android.view.WindowInsets wi = decor.getRootWindowInsets();
+            if (wi != null && wi.getDisplayCutout() != null) {
+                topMargin = Math.max(topMargin, wi.getDisplayCutout().getSafeInsetTop() + dp(activity, 8));
+                rightMargin = Math.max(rightMargin, wi.getDisplayCutout().getSafeInsetRight() + dp(activity, 12));
+            }
+        }
+
+        try {
+            pw.showAtLocation(decor, Gravity.TOP | Gravity.END, rightMargin, topMargin);
+            overlayWindow = pw;
+        } catch (Exception ignored) {}
     }
 
     private static File modsDir(Activity activity) {

@@ -16,8 +16,8 @@ android {
         manifestPlaceholders = [horizonLabel: testBuild ? 'Goatman Horizon Test' : '@string/app_name']
         minSdk 29
         targetSdk 35
-        versionCode Integer.parseInt(project.findProperty('horizonVersionCode') ?: '1')
-        versionName project.findProperty('horizonVersionName') ?: '0.2.0'
+        versionCode Integer.parseInt(project.findProperty('horizonVersionCode') ?: '2')
+        versionName project.findProperty('horizonVersionName') ?: '0.2.1'
         ndk {
             abiFilters 'arm64-v8a'
         }

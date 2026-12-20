@@ -104,7 +104,14 @@ public class HorizonActivity extends NativeActivity {
         super.onWindowFocusChanged(focused);
         if (focused) {
             immersive();
+            GoatmanModsUI.ensureVisible(this);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        GoatmanModsUI.detach();
+        super.onDestroy();
     }
 
     private void immersive() {
