@@ -67,6 +67,7 @@ pub(crate) mod android;
 include!(concat!(env!("OUT_DIR"), "/game_modules.rs"));
 mod host;
 mod native_hooks;
+mod goatman_native;
 use editor_overlay::EditorOverlay;
 use event_loop::EventLoopCtl;
 use hand::interact_location;

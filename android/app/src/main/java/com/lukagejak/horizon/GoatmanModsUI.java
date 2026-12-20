@@ -632,8 +632,8 @@ final class GoatmanModsUI {
         int shown = 0;
         for (int i = 0; i < cachedProjects.size(); i++) {
             JSONObject proj = cachedProjects.get(i);
-            String fileName = getFileName(proj);
-            boolean installed = isFileInstalled(state.activity, fileName);
+            String modId = proj.optString("id", "mod");
+            boolean installed = isFileInstalled(state.activity, modId + ".hmod");
 
             if (state.currentTab == TAB_INSTALLED && !installed) {
                 continue;
@@ -718,7 +718,7 @@ final class GoatmanModsUI {
         final String author = getFirstAuthor(proj);
         final String category = getFirstCategory(proj);
 
-        final File target = new File(modsDir(activity), fileName);
+        final File target = new File(modsDir(activity), modId + ".hmod");
         final boolean installed = !fileName.isEmpty() && target.exists() && target.length() > 0;
         final boolean isDownloading = downloadingFiles.contains(fileName);
         final int progressVal = downloadProgress.containsKey(fileName)
@@ -891,13 +891,10 @@ final class GoatmanModsUI {
 
                 if (target.exists() && target.length() > 0) {
                     boolean ok = target.delete();
-                    File internalCopy = new File(new File(activity.getFilesDir(), "mods"), fileName);
-                    if (internalCopy.exists()) {
-                        internalCopy.delete();
-                    }
+                    setModEnabled(activity, modId, false);
                     Toast.makeText(
                             activity,
-                            ok ? (name + " removido.") : "Erro ao remover mod.",
+                            ok ? (name + " removido e desativado.") : "Erro ao remover mod.",
                             Toast.LENGTH_SHORT
                     ).show();
                     renderBrowser(state);
@@ -917,7 +914,7 @@ final class GoatmanModsUI {
                 pbar.setVisibility(View.VISIBLE);
                 pbar.setProgress(0);
 
-                downloadMod(state, name, fileUrl, fileName, target, sha256, fileSize, pbar, actionBtn);
+                downloadMod(state, modId, name, fileUrl, fileName, target, sha256, fileSize, pbar, actionBtn);
             }
         });
 
@@ -1136,6 +1133,7 @@ final class GoatmanModsUI {
 
     private static void downloadMod(
             final BrowserState state,
+            final String modId,
             final String modName,
             final String urlStr,
             final String fileName,
@@ -1186,14 +1184,8 @@ final class GoatmanModsUI {
                         throw new IllegalStateException("Não foi possível salvar o arquivo.");
                     }
 
-                    // Mirror inside internal files/mods for any engine lookup path
-                    try {
-                        File internalMods = new File(state.activity.getFilesDir(), "mods");
-                        if (!internalMods.exists()) internalMods.mkdirs();
-                        try (FileOutputStream fos = new FileOutputStream(new File(internalMods, fileName))) {
-                            fos.write(bytes);
-                        }
-                    } catch (Exception ignored) {}
+                    // Enable this mod inside Horizon's <home>/horizon-mods.txt
+                    setModEnabled(state.activity, modId, true);
 
                     state.activity.runOnUiThread(new Runnable() {
                         @Override
@@ -1274,12 +1266,51 @@ final class GoatmanModsUI {
         throw new IllegalStateException("Muitos redirecionamentos");
     }
 
-    private static File modsDir(Activity activity) {
-        File ext = activity.getExternalFilesDir(null);
-        File base = ext != null ? ext : activity.getFilesDir();
-        File dir = new File(base, "mods");
+    private static File gameHomeDir(Activity activity) {
+        File dir = new File(activity.getFilesDir(), "game");
         if (!dir.exists()) dir.mkdirs();
         return dir;
+    }
+
+    private static File modsDir(Activity activity) {
+        File dir = new File(gameHomeDir(activity), "horizon-mods");
+        if (!dir.exists()) dir.mkdirs();
+        return dir;
+    }
+
+    private static void setModEnabled(Activity activity, String modId, boolean enabled) {
+        if (modId == null || modId.isEmpty()) return;
+        File file = new File(gameHomeDir(activity), "horizon-mods.txt");
+        String key = "mod." + modId + ":";
+        String entry = key + (enabled ? "true" : "false");
+        List<String> lines = new ArrayList<String>();
+        boolean updated = false;
+        if (file.exists()) {
+            try {
+                String existing = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+                String[] raw = existing.split("\n");
+                for (int i = 0; i < raw.length; i++) {
+                    String line = raw[i].replace("\r", "");
+                    if (line.trim().isEmpty()) continue;
+                    if (line.startsWith(key)) {
+                        lines.add(entry);
+                        updated = true;
+                    } else {
+                        lines.add(line);
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        if (!updated) {
+            lines.add(entry);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < lines.size(); i++) {
+            sb.append(lines.get(i)).append('\n');
+        }
+        try (FileOutputStream fos = new FileOutputStream(file)) {
+            fos.write(sb.toString().getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ignored) {}
     }
 
     private static boolean isFileInstalled(Activity activity, String fileName) {
@@ -1399,6 +1430,7 @@ final class GoatmanModsUI {
 
     private static String readOfflineName(Activity activity) {
         File[] candidates = new File[] {
+                new File(gameHomeDir(activity), "horizon-player.txt"),
                 new File(activity.getFilesDir(), "horizon-player.txt"),
                 activity.getExternalFilesDir(null) != null
                         ? new File(activity.getExternalFilesDir(null), "horizon-player.txt") : null
@@ -1425,6 +1457,7 @@ final class GoatmanModsUI {
         boolean anyOk = false;
         byte[] content = ("name:" + name + "\n").getBytes(StandardCharsets.UTF_8);
         File[] targets = new File[] {
+                new File(gameHomeDir(activity), "horizon-player.txt"),
                 new File(activity.getFilesDir(), "horizon-player.txt"),
                 activity.getExternalFilesDir(null) != null
                         ? new File(activity.getExternalFilesDir(null), "horizon-player.txt") : null

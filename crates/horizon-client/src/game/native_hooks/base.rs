@@ -712,6 +712,7 @@ impl Game<'_> {
         context: &LifecycleContext,
         phase: ServerTickPhase,
     ) {
+        self.goatman_on_server_tick(phase);
         self.fire_server_tick(context, phase);
     }
     /// Before an authoritative server level's tick pass. `dimension` is its ID.
@@ -844,6 +845,7 @@ impl Game<'_> {
     /// A command typed or clicked in chat, without its slash, before the
     /// server and Horizon's commands see it: set `ran` when the mod ran it.
     pub(in crate::game) fn native_command(&mut self, command: &str, ran: &mut bool) {
+        self.goatman_on_command(command, ran);
         self.fire_command(command, ran);
     }
     /// The client's own commands (`RegisterClientCommandsEvent`), which
@@ -1991,6 +1993,7 @@ impl Game<'_> {
         pos: [i32; 3],
         cancel: &mut bool,
     ) {
+        self.goatman_on_bed_enter();
         self.fire_player_bed_enter(player, name, pos, cancel);
     }
     /// A server player's book edit or signing packet is about to be applied. `pages` is its page
@@ -3530,6 +3533,7 @@ impl Game<'_> {
         canceled: &mut bool,
         exp_to_drop: &mut Option<u32>,
     ) {
+        self.goatman_on_break_block(pos);
         self.prepare_part_break_experience(pos, state, exp_to_drop);
         let initial = *exp_to_drop;
         self.fire_break_block(pos, state, canceled, exp_to_drop);
@@ -3649,6 +3653,7 @@ impl Game<'_> {
     /// `host.players().server_players()`, so `PlayerRef::send_payload` can reach them.
     /// Once a join, with no player's state swapped in. Server-side.
     pub(in crate::game) fn native_player_logged_in(&mut self, player: u128, name: &str) {
+        self.goatman_on_join(name);
         self.fire_player_logged_in(player, name);
     }
     /// `player` (`name`) left the game (NeoForge's `PlayerLoggedOutEvent`), by

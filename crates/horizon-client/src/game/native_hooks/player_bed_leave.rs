@@ -17,6 +17,7 @@ impl Game<'_> {
         wake_immediately: bool,
         update_level: bool,
     ) {
+        self.goatman_on_bed_leave();
         if let (Some(head), Some(player)) = (self.sleeping, self.lan_acting_uuid)
             && mod_api::__private::listened(mod_api::HookId::PlayerBedLeave)
         {

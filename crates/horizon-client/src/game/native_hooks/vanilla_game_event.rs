@@ -21,6 +21,7 @@ impl Game<'_> {
         affected_state: Option<BlockStateId>,
         cancel: &mut bool,
     ) {
+        self.goatman_on_game_event(event, pos);
         self.fire_vanilla_game_event(dimension, event, pos, cause, affected_state, cancel);
     }
 }
