@@ -8,6 +8,7 @@
 #![allow(dead_code, unused_imports, unused_variables)]
 
 pub mod acoustics;
+pub mod better_combat;
 pub mod block_break;
 pub mod cave_lair;
 pub mod config;
@@ -171,7 +172,7 @@ fn escape_json(s: &str) -> String {
 }
 
 impl Game<'_> {
-    fn goatman_tell(&mut self, text: &str, color: &str) {
+    pub(super) fn goatman_tell(&mut self, text: &str, color: &str) {
         let cmd = format!(
             "tellraw @a {{\"text\":\"{}\",\"color\":\"{}\"}}",
             escape_json(text),
@@ -488,6 +489,12 @@ impl Game<'_> {
                     );
                 }
             }
+            return;
+        }
+
+        if root == "combat" || root == "bc" || root == "bettercombat" {
+            *ran = true;
+            self.better_combat_status_command();
             return;
         }
 

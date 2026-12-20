@@ -18,6 +18,7 @@ impl Game<'_> {
         sweeping: &mut bool,
         canceled: &mut bool,
     ) {
+        self.better_combat_on_sweep(target, sweeping);
         self.fire_sweep_attack(target, vanilla_sweep, sweeping, canceled);
     }
 }
