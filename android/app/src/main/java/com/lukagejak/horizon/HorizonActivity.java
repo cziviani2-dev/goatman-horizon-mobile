@@ -72,6 +72,7 @@ public class HorizonActivity extends NativeActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         sink = new TextSink(this);
         addContentView(sink, new ViewGroup.LayoutParams(1, 1));
+        GoatmanModsUI.attach(this);
         if (Build.VERSION.SDK_INT >= 30) {
             // The keyboard also hides on its own arrow or a swipe, which the
             // game has to know to show it again on the next press.
