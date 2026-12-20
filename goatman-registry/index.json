@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "generated": "2026-12-20T03:08:00Z",
+  "projects": [
+    {
+      "id": "the_goatman_resurgence",
+      "kind": "native-mod",
+      "name": "The Goatman: Resurgence",
+      "summary": "O predador de terror com IA neural, audicao por material com eco e covil evolutivo em cavernas.",
+      "description": "Porte nativo em Rust do mod **The Goatman: Resurgence** para o Horizon.\n\n### Sistemas planejados/portados\n- **Rede Neural MLP (12->16->6)** com aprendizado online.\n- **Audicao realista por material + eco acustico** (la abafa, vidro em caverna ecoa longe).\n- **Quebra progressiva de blocos** baseada na durabilidade real com rachaduras.\n- **Covil Vivo em cavernas** (evolucao Dia 1 -> Dia 3+, armadilhas na entrada, sono leve e respiracao ecoando).\n- **Blood Hour**, invasao de casas e armadilhas.\n\n*(Entrada modelo do catalogo — substitua `url`, `size` e `sha256` assim que o primeiro `.hmod` for compilado.)*",
+      "authors": ["criticando223"],
+      "owners": ["criticando223"],
+      "license": "MIT",
+      "source": "https://github.com/cziviani2-dev/goatman-horizon-mods",
+      "icon": "https://github.com/cziviani2-dev/goatman-horizon-mods/raw/main/icons/the_goatman_resurgence.png",
+      "categories": ["horror"],
+      "tags": ["horror", "ai", "goatman", "neural-net", "survival"],
+      "versions": [
+        {
+          "version": "0.5.0",
+          "published": "2026-12-20",
+          "changelog": "Fase 5: todas as 5 estruturas (incluindo radio_station.nbt), loot tables, biomas, icon, lang e os 24 sons .ogg originais empacotados no .hmod.",
+          "api": "native-1/c666da0ce8ba97d5542e9d321d40f9df10455e29/4b21053b491513f3991272cca1898e39889de06c",
+          "side": "both",
+          "capabilities": ["registries"],
+          "game": "26.4.1",
+          "file": {
+            "name": "the_goatman_resurgence-0.5.0.hmod",
+            "url": "https://github.com/cziviani2-dev/goatman-horizon-mods/releases/download/the_goatman_resurgence-0.5.0/the_goatman_resurgence-0.5.0.hmod",
+            "size": 1005810,
+            "sha256": "cdd742c070d8351b4b31dc2a270ddbb82dba1b91c33ae40fbfb39d33ba087678"
+          }
+        }
+      ]
+    },
+    {
+      "id": "goatman_weapons",
+      "kind": "native-mod",
+      "name": "Goatman Weapons (SW500 Pack)",
+      "summary": "Pack de armas nativo com IMI UZI, ParaFAL 7.62x51, AK-47 Eco, MAS 1892 e S&W .500 Magnum.",
+      "description": "Porte do **sw500_pack** para o Horizon com os **82 arquivos originais** (modelos, animacoes estilo Bodycam, texturas e display configs) + **10 receitas** e tabela acustica de alcance dos tiros integrada com a audicao do Goatman.\n\n- **IMI UZI** (9mm, alcance de som `46m`)\n- **IMBEL ParaFAL** (7.62x51, alcance de som `64m`)\n- **AK-47 Eco** (7.62x39, alcance de som `60m`)\n- **MAS 1892** (8mm Lebel, alcance de som `56m`)\n- **S&W .500 Magnum** (.500 Mag, alcance de som `68m`)",
+      "authors": ["criticando223"],
+      "owners": ["criticando223"],
+      "license": "MIT",
+      "source": "https://github.com/cziviani2-dev/goatman-horizon-mods",
+      "icon": "https://github.com/cziviani2-dev/goatman-horizon-mods/raw/main/icons/goatman_weapons.png",
+      "categories": ["equipment"],
+      "tags": ["weapons", "guns", "uzi", "parafal", "sw500", "horror"],
+      "companion_of": "the_goatman_resurgence",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "published": "2026-12-20",
+          "changelog": "Empacotamento inicial com todos os 82 arquivos do sw500_pack, 10 receitas e specs das 5 armas em Rust.",
+          "api": "native-1/c666da0ce8ba97d5542e9d321d40f9df10455e29/4b21053b491513f3991272cca1898e39889de06c",
+          "side": "both",
+          "capabilities": ["registries"],
+          "game": "26.4.1",
+          "file": {
+            "name": "goatman_weapons-0.1.0.hmod",
+            "url": "https://github.com/cziviani2-dev/goatman-horizon-mods/releases/download/goatman_weapons-0.1.0/goatman_weapons-0.1.0.hmod",
+            "size": 540349,
+            "sha256": "291451830b1af4a328b3c21285d3fedffbeff7f907d6ff991e8943970bd96adb"
+          }
+        }
+      ]
+    }
+  ],
+  "revoked": []
+}
