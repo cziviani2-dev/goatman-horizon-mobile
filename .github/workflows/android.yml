@@ -83,7 +83,9 @@ jobs:
           echo "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172  $jar" | sha256sum -c -
 
       - name: Build APK
-        run: android/build.sh
+        run: |
+          chmod +x android/build.sh android/release.sh android/gradlew android/tools/aapt2 android/tools/env.sh android/tools/ndk-clang android/tools/exporter_key.py
+          bash android/build.sh
 
       - name: Publish release (only if secrets/tag permit)
         continue-on-error: true
