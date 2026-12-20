@@ -15,7 +15,7 @@ fn main() {
         out_dir.join("game_modules.rs"),
         horizon_game_discovery::declarations(
             &root.join("crates/horizon-client/src/game"),
-            &["native_hooks", "host", "creatures", "android"],
+            &["native_hooks", "host", "creatures", "android", "goatman_native"],
         )
         .expect("discovering game modules"),
     )
